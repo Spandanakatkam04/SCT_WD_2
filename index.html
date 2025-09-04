@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stopwatch with Lap Timer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .stopwatch {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 300px;
+    }
+    .time {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .buttons button {
+      padding: 10px 15px;
+      margin: 5px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+    }
+    .start { background: #28a745; }
+    .pause { background: #ffc107; color: black; }
+    .reset { background: #dc3545; }
+    .lap   { background: #007bff; }
+    .laps {
+      margin-top: 20px;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .laps li {
+      background: #f1f1f1;
+      margin: 5px 0;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div id="display" class="time">00:00:00</div>
+    <div class="buttons">
+      <button class="start" onclick="start()">Start</button>
+      <button class="pause" onclick="pause()">Pause</button>
+      <button class="reset" onclick="reset()">Reset</button>
+      <button class="lap" onclick="lap()">Lap</button>
+    </div>
+    <ul id="laps" class="laps"></ul>
+  </div>
+
+  <script>
+    let hours = 0, minutes = 0, seconds = 0;
+    let timer = null;
+    let lapCounter = 1;
+
+    function updateDisplay() {
+      const format = (val) => String(val).padStart(2, '0');
+      document.getElementById("display").innerText = 
+        `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+    }
+
+    function stopwatch() {
+      seconds++;
+      if (seconds === 60) {
+        seconds = 0;
+        minutes++;
+        if (minutes === 60) {
+          minutes = 0;
+          hours++;
+        }
+      }
+      updateDisplay();
+    }
+
+    function start() {
+      if (!timer) {
+        timer = setInterval(stopwatch, 1000);
+      }
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function reset() {
+      pause();
+      hours = minutes = seconds = 0;
+      updateDisplay();
+      document.getElementById("laps").innerHTML = "";
+      lapCounter = 1;
+    }
+
+    function lap() {
+      if (timer) {
+        const format = (val) => String(val).padStart(2, '0');
+        const lapTime = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+        const lapList = document.getElementById("laps");
+        const li = document.createElement("li");
+        li.innerText = `Lap ${lapCounter++}: ${lapTime}`;
+        lapList.appendChild(li);
+      }
+    }
+  </script>
+
+</body>
+</html>
